@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>약속메모장</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="datetime-local"],
+        textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .memo-list {
+            list-style: none;
+            padding: 0;
+        }
+        .memo-item {
+            background: #fafafa;
+            border: 1px solid #eee;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .memo-date {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        .memo-title {
+            font-weight: bold;
+        }
+        .delete-button {
+            float: right;
+            background-color: #dc3545;
+            border: none;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .delete-button:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>약속메모장</h1>
+        <form id="memoForm">
+            <label for="memoDate">약속 날짜와 시간</label>
+            <input type="datetime-local" id="memoDate" required />
+
+            <label for="memoTitle">제목</label>
+            <input type="text" id="memoTitle" placeholder="제목을 입력하세요" required />
+
+            <label for="memoContent">내용</label>
+            <textarea id="memoContent" rows="4" placeholder="메모 내용을 입력하세요" required></textarea>
+
+            <button type="submit">메모 추가</button>
+        </form>
+        <ul id="memoList" class="memo-list"></ul>
+    </div>
+
+    <script>
+        // Load memos from localStorage on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const memoList = document.getElementById('memoList');
+            const storedMemos = JSON.parse(localStorage.getItem('memos')) || [];
+            storedMemos.forEach((memo) => {
+                addMemoToList(memo);
+            });
+        });
+
+        // Handle form submission
+        document.getElementById('memoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const memoDate = document.getElementById('memoDate').value;
+            const memoTitle = document.getElementById('memoTitle').value.trim();
+            const memoContent = document.getElementById('memoContent').value.trim();
+            if (!memoDate || !memoTitle || !memoContent) {
+                alert('모든 필드를 입력해주세요.');
+                return;
+            }
+            const memo = { date: memoDate, title: memoTitle, content: memoContent };
+            addMemoToList(memo);
+            saveMemo(memo);
+            // Reset form
+            this.reset();
+        });
+
+        // Add a memo to the DOM
+        function addMemoToList(memo) {
+            const memoList = document.getElementById('memoList');
+            const li = document.createElement('li');
+            li.className = 'memo-item';
+
+            const date = document.createElement('div');
+            date.className = 'memo-date';
+            const displayDate = new Date(memo.date);
+            // Format date to local string
+            date.textContent = displayDate.toLocaleString('ko-KR');
+
+            const title = document.createElement('div');
+            title.className = 'memo-title';
+            title.textContent = memo.title;
+
+            const content = document.createElement('div');
+            content.textContent = memo.content;
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-button';
+            deleteBtn.textContent = '삭제';
+            deleteBtn.addEventListener('click', function() {
+                li.remove();
+                removeMemo(memo);
+            });
+
+            li.appendChild(deleteBtn);
+            li.appendChild(title);
+            li.appendChild(date);
+            li.appendChild(content);
+            memoList.insertBefore(li, memoList.firstChild);
+        }
+
+        // Save a memo to localStorage
+        function saveMemo(memo) {
+            let memos = JSON.parse(localStorage.getItem('memos')) || [];
+            memos.push(memo);
+            localStorage.setItem('memos', JSON.stringify(memos));
+        }
+
+        // Remove memo from localStorage
+        function removeMemo(targetMemo) {
+            let memos = JSON.parse(localStorage.getItem('memos')) || [];
+            memos = memos.filter((memo) => {
+                return !(memo.date === targetMemo.date && memo.title === targetMemo.title && memo.content === targetMemo.content);
+            });
+            localStorage.setItem('memos', JSON.stringify(memos));
+        }
+    </script>
+</body>
+</html>
